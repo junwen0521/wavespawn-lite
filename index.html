@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaveSpawn Lite — Free Wave & Spawn Preview</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%233b82f6' stroke-width='3' stroke-dasharray='5 4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23e2e8f0'/%3E%3Ccircle cx='14' cy='20' r='5' fill='%237BC96F'/%3E%3Ccircle cx='50' cy='18' r='5' fill='%23F2C14E'/%3E%3Ccircle cx='48' cy='48' r='7' fill='%23FF3B5C'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0e17;--panel:#111827;--panel2:#161f30;--line:#243047;--text:#e5e7eb;--muted:#94a3b8;--accent:#3b82f6;--accent2:#22d3ee;--good:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;font-size:13px}
+body{min-width:0}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0f172a,#111c33);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo svg{width:28px;height:28px}
+.logo .edition{font-size:11px;padding:2px 8px;border-radius:999px;background:#1d4ed8;color:#fff;font-weight:600}
+.logo .edition.lite{background:#475569}
+.sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+a{color:#7dd3fc}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;padding:12px;min-width:0}
+aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+aside{display:flex;flex-direction:column;gap:12px;align-self:start}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+#presetButtons{display:flex;flex-direction:column;gap:6px}
+.btn{background:#1b2538;color:var(--text);border:1px solid #2c3a55;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit;min-width:0}
+.btn:hover{border-color:#4b6aa5}
+.btn.active{background:#1d4ed8;border-color:#3b82f6}
+.btn.locked{opacity:.55}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn.danger{color:#fca5a5}
+.btn.primary{background:#059669;border-color:#10b981;font-weight:600}
+.preset{text-align:left;width:100%}
+.seedRow{display:flex;gap:6px;min-width:0}
+input,select,textarea{background:#0b1220;color:var(--text);border:1px solid #2c3a55;border-radius:6px;padding:5px 7px;font:inherit;min-width:0;width:100%;max-width:100%}
+input[type=color]{padding:1px;height:28px}
+input[type=checkbox]{width:auto}
+input[type=range]{padding:0}
+.transport{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.transport input[type=range]{flex:1;min-width:120px;width:auto}
+canvas{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);max-width:100%}
+.panelHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.panelHead h2{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0}
+.stat .k{color:var(--muted);font-size:11px}
+.stat .v{font-size:15px;font-weight:600}
+.ok-box{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:7px;padding:6px 10px}
+.warn-box{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:#fcd34d;border-radius:7px;padding:6px 10px;display:flex;flex-direction:column;gap:3px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tab{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.tab.active{color:#fff;background:#1e3a8a;border-color:#3b82f6}
+.editorLayout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;min-width:0}
+#waveList{display:flex;flex-direction:column;gap:5px;min-width:0}
+.waveItem{text-align:left;width:100%}
+.tag{font-size:10px;padding:1px 5px;border-radius:4px;background:#6d28d9;color:#fff;margin-left:4px}
+.tag.boss{background:#be123c}
+.lockedNote{color:var(--muted);font-size:12px;padding:6px;border:1px dashed #475569;border-radius:6px;text-align:center}
+.grid3,.grid4{display:grid;gap:8px;min-width:0}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+.fld span{color:var(--muted);font-size:11px}
+.fld.chk{flex-direction:row;align-items:center;gap:6px}
+.fld.checks{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;min-width:0}
+.cardHead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cardHead .btn{margin-left:auto}
+.swatch{width:14px;height:14px;border-radius:50%;border:1px solid #fff3;display:inline-block}
+.subhead{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-weight:600}
+.exportWrap{position:relative}
+textarea#exportText{height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;resize:vertical;white-space:pre-wrap;word-break:break-all}
+#exportLock{display:none;position:absolute;inset:0;background:rgba(10,14,23,.82);align-items:center;justify-content:center;flex-direction:column;gap:10px;border-radius:8px;text-align:center;padding:16px}
+.cta{display:block;text-align:center;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff !important;text-decoration:none;font-weight:700;border-radius:8px;padding:9px 12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #3b82f6;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.show{opacity:1}
+footer{color:var(--muted);text-align:center;padding:10px;font-size:12px}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.editorLayout{grid-template-columns:minmax(0,1fr)}.grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body data-ready="0">
+<header>
+  <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f172a" stroke="#243047"/><circle cx="32" cy="32" r="20" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="5 4"/><circle cx="32" cy="32" r="5" fill="#e2e8f0"/><circle cx="14" cy="20" r="5" fill="#7BC96F"/><circle cx="50" cy="18" r="5" fill="#F2C14E"/><circle cx="48" cy="48" r="7" fill="#FF3B5C"/></svg><span>WaveSpawn</span><span class="edition lite">LITE</span></div>
+  <span class="sub" id="seqTitle"></span>
+  <div class="spacer"></div>
+  <a class="btn primary" href="https://wuyoung.gumroad.com/l/wavespawn-pro" target="_blank" rel="noopener">Get WaveSpawn Pro</a>
+</header>
+<div class="layout">
+  <aside>
+    <div>
+      <h2>Presets</h2>
+      <div id="presetButtons"></div>
+    </div>
+    <div>
+      <h2>Seed (deterministic)</h2>
+      <div class="seedRow"><input type="text" id="seedInput" inputmode="numeric" value="42"><button class="btn" id="btnReseed" title="Next seed">+1</button></div>
+    </div>
+    <div>
+      <h2>Sequence</h2>
+      <div class="seedRow"><button class="btn" id="btnAddWave">+ Wave</button><button class="btn" id="btnDelWave">− Wave</button></div>
+      <div class="seedRow" style="margin-top:6px"><button class="btn" id="btnImport">Import JSON</button><input type="file" id="importFile" accept=".json,application/json" style="display:none"></div>
+    </div>
+    <div class="ctaBox"><a class="cta" id="upgradeCta" href="https://wuyoung.gumroad.com/l/wavespawn-pro" target="_blank" rel="noopener">Upgrade to WaveSpawn Pro</a>
+      <p class="muted small" style="margin:6px 0 0">Lite: 1 preset · first 3 waves · JSON preview. Pro: 5 presets, unlimited waves, all exports, Unity Editor Timeline Studio.</p></div>
+    <div class="muted small">Bosses are drawn with a red ring (B); elites with a ★. Fixed spawn points 0–8 are marked in the arena.</div>
+  </aside>
+  <div class="main">
+    <div class="row2">
+      <section class="panel">
+        <div class="panelHead"><h2>Live 2D Arena Spawn Preview</h2><span class="muted small" id="arenaStats"></span></div>
+        <canvas id="arenaCanvas" width="720" height="440"></canvas>
+        <div class="transport">
+          <button class="btn" id="btnPlay">▶ Play</button>
+          <button class="btn" id="btnReset">⟲ Reset</button>
+          <button class="btn speed active" data-speed="1">1x</button>
+          <button class="btn speed" data-speed="4">4x</button>
+          <button class="btn speed" data-speed="10">10x</button>
+          <input type="range" id="scrub" min="0" max="100" step="0.05" value="0">
+          <span class="muted small" id="timeLabel"></span>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panelHead"><h2>Wave Pacing &amp; Threat Curve</h2></div>
+        <canvas id="chartCanvas" width="640" height="250"></canvas>
+        <div class="legend"><span><i style="background:rgba(59,130,246,.6)"></i>Threat/s</span><span><i style="background:#ff3b5c"></i>Boss (▼ / red bar)</span><span><i style="background:#facc15"></i>Enemies/s</span><span><i style="background:rgba(100,116,139,.5)"></i>Dead air &gt;10s</span><span><i style="background:rgba(251,146,60,.6)"></i>Burst spike</span></div>
+        <div class="stats" id="reportGrid" style="margin-top:10px"></div>
+        <div id="auditBox"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="tabs" id="editorTabs">
+        <button class="tab active" data-tab="waves">Wave Timeline</button>
+        <button class="tab" data-tab="arch">Enemy Archetypes</button>
+        <button class="tab" data-tab="director">AI Director &amp; Arena</button>
+      </div>
+      <div class="editorPane" data-pane="waves">
+        <div class="editorLayout"><div id="waveList"></div><div id="waveEditor"></div></div>
+      </div>
+      <div class="editorPane" data-pane="arch" style="display:none"><div id="archEditor"></div></div>
+      <div class="editorPane" data-pane="director" style="display:none"><div id="directorEditor"></div></div>
+    </section>
+    <section class="panel">
+      <div class="panelHead"><h2>Export</h2><div style="display:flex;gap:6px"><button class="btn small" id="btnCopy">Copy</button><button class="btn small" id="btnDownload">Download</button></div></div>
+      <div class="tabs" id="exportTabs"><button class="tab active" data-tab="json">Unity JSON Preview</button><button class="tab" data-tab="csv">🔒 Timeline CSV</button><button class="tab" data-tab="summary">🔒 Wave Summary CSV</button><button class="tab" data-tab="cs">🔒 C# Snippet</button><button class="tab" data-tab="godot">🔒 Godot .tres / JSON</button></div>
+      <div class="exportWrap">
+        <textarea id="exportText" readonly spellcheck="false"></textarea>
+        <div id="exportLock"><div>🔒 This export is available in WaveSpawn Pro.</div><a class="cta" href="https://wuyoung.gumroad.com/l/wavespawn-pro" target="_blank" rel="noopener">Upgrade to WaveSpawn Pro</a></div>
+      </div>
+    </section>
+  </div>
+</div>
+<footer>WaveSpawn Lite v1.0 · Zhang Jun Wen — <a href="https://junwen0521.itch.io/" target="_blank" rel="noopener">junwen0521.itch.io</a> · Runs fully offline, no external requests.</footer>
+<div id="toast"></div>
+<script>
+window.WAVESPAWN_LITE = true;
+/* WaveSpawn Pro core engine — JavaScript port of the C# runtime (WaveRng, SpawnPatternMath, WaveScheduler, PacingAuditor, WaveSpawnSerializer, WavePresets). */
+(function (root) {
+'use strict';
+const MASK = (1n << 64n) - 1n;
+const PATTERNS = ['RandomPerimeter', 'Ring', 'Arc', 'Clustered', 'FixedPoints'];
+
+class WaveRng {
+  constructor(seed) {
+    this.seed = BigInt(seed) & MASK;
+    let state = this.seed;
+    const sm = () => {
+      state = (state + 0x9E3779B97F4A7C15n) & MASK;
+      let z = state;
+      z = ((z ^ (z >> 30n)) * 0xBF58476D1CE4E5B9n) & MASK;
+      z = ((z ^ (z >> 27n)) * 0x94D049BB133111EBn) & MASK;
+      return z ^ (z >> 31n);
+    };
+    this.s0 = sm(); this.s1 = sm(); this.s2 = sm(); this.s3 = sm();
+    if ((this.s0 | this.s1 | this.s2 | this.s3) === 0n) {
+      this.s0 = 0x9E3779B97F4A7C15n; this.s1 = 0xBF58476D1CE4E5B9n; this.s2 = 0x94D049BB133111EBn; this.s3 = 0xD6E8FEB86659FD93n;
+    }
+  }
+  static rotl(x, k) { const kk = BigInt(k); return ((x << kk) | (x >> (64n - kk))) & MASK; }
+  nextUInt64() {
+    let s0 = this.s0, s1 = this.s1, s2 = this.s2, s3 = this.s3;
+    const result = (WaveRng.rotl((s1 * 5n) & MASK, 7) * 9n) & MASK;
+    const t = (s1 << 17n) & MASK;
+    s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3;
+    s2 ^= t;
+    s3 = WaveRng.rotl(s3, 45);
+    this.s0 = s0; this.s1 = s1; this.s2 = s2; this.s3 = s3;
+    return result;
+  }
+  nextDouble() { return Number(this.nextUInt64() >> 11n) * (1.0 / 9007199254740992.0); }
+  nextRange(min, max) { return min + (max - min) * this.nextDouble(); }
+  nextInt(minInclusive, maxExclusive) {
+    if (maxExclusive <= minInclusive) return minInclusive;
+    const range = BigInt(maxExclusive) - BigInt(minInclusive);
+    const threshold = ((1n << 64n) - range) % range;
+    let r;
+    do { r = this.nextUInt64(); } while (r < threshold);
+    return Number(BigInt(minInclusive) + (r % range));
+  }
+}
+
+const PI = 3.141592653589793, TWO_PI = 6.283185307179586, HALF_PI = 1.5707963267948966, DEG2RAD = 0.017453292519943295;
+function dsin(x) {
+  const k = Math.floor(x / TWO_PI + 0.5);
+  let r = x - k * TWO_PI;
+  if (r > PI) r -= TWO_PI;
+  if (r < -PI) r += TWO_PI;
+  if (r > HALF_PI) r = PI - r;
+  else if (r < -HALF_PI) r = -PI - r;
+  const r2 = r * r;
+  let p = 1.0 / 121645100408832000.0;
+  p = 1.0 / 355687428096000.0 - r2 * p;
+  p = 1.0 / 1307674368000.0 - r2 * p;
+  p = 1.0 / 6227020800.0 - r2 * p;
+  p = 1.0 / 39916800.0 - r2 * p;
+  p = 1.0 / 362880.0 - r2 * p;
+  p = 1.0 / 5040.0 - r2 * p;
+  p = 1.0 / 120.0 - r2 * p;
+  p = 1.0 / 6.0 - r2 * p;
+  return r - r * r2 * p;
+}
+function dcos(x) { return dsin(x + HALF_PI); }
+function getFixedPoint(k, halfW, halfH) {
+  let i = k % 9;
+  if (i < 0) i += 9;
+  switch (i) {
+    case 0: return { x: -halfW, y: -halfH };
+    case 1: return { x: halfW, y: -halfH };
+    case 2: return { x: halfW, y: halfH };
+    case 3: return { x: -halfW, y: halfH };
+    case 4: return { x: 0.0, y: -halfH };
+    case 5: return { x: halfW, y: 0.0 };
+    case 6: return { x: 0.0, y: halfH };
+    case 7: return { x: -halfW, y: 0.0 };
+    default: return { x: 0.0, y: 0.0 };
+  }
+}
+function computeSpawnPoint(pattern, index, totalCount, halfW, halfH, radius, arcStartDeg, arcSweepDeg, clusterSpread, fixedPointIndex, rng) {
+  switch (pattern) {
+    case 1: {
+      const n = totalCount < 1 ? 1 : totalCount;
+      const a = TWO_PI * index / n;
+      return { x: radius * dcos(a), y: radius * dsin(a) };
+    }
+    case 2: {
+      let deg;
+      if (totalCount <= 1) deg = arcStartDeg + arcSweepDeg * 0.5;
+      else deg = arcStartDeg + arcSweepDeg * index / (totalCount - 1);
+      const a = deg * DEG2RAD;
+      return { x: radius * dcos(a), y: radius * dsin(a) };
+    }
+    case 3: {
+      const c = getFixedPoint(fixedPointIndex, halfW, halfH);
+      const ang = rng.nextDouble() * TWO_PI;
+      const d = Math.sqrt(rng.nextDouble()) * clusterSpread;
+      return { x: c.x + d * dcos(ang), y: c.y + d * dsin(ang) };
+    }
+    case 4:
+      return getFixedPoint(fixedPointIndex + index, halfW, halfH);
+    default: {
+      const w = 2.0 * halfW, h = 2.0 * halfH;
+      const per = 2.0 * (w + h);
+      if (per <= 0.0) { rng.nextDouble(); return { x: 0.0, y: 0.0 }; }
+      let t = rng.nextDouble() * per;
+      if (t < w) return { x: -halfW + t, y: -halfH };
+      t -= w;
+      if (t < h) return { x: halfW, y: -halfH + t };
+      t -= h;
+      if (t < w) return { x: halfW - t, y: halfH };
+      t -= w;
+      return { x: -halfW, y: halfH - t };
+    }
+  }
+}
+
+const EPS = 1e-9;
+const nonNeg = v => (Number.isNaN(v) || v < 0.0) ? 0.0 : v;
+function findArchetype(data, id) {
+  if (!data.archetypes || id === null || id === undefined) return null;
+  for (const a of data.archetypes) if (a && a.enemyId === id) return a;
+  return null;
+}
+
+class SchedulerCore {
+  constructor(data, seed, live) {
+    this.data = data || normalizeData({});
+    this.seed = BigInt(seed);
+    this.live = live;
+    this.allEvents = [];
+  }
+  get wave() { return this.data.waves[this.waveIndex]; }
+  reset() {
+    this.rng = new WaveRng(this.seed);
+    this.allEvents = [];
+    this.cursor = 0; this.waveIndex = 0; this.time = 0; this.totalDuration = 0;
+    this.skipNullWaves();
+    this.phase = this.hasWave(this.waveIndex) ? 'WaveStart' : 'Done';
+  }
+  hasWave(i) { return !!this.data.waves && i < this.data.waves.length; }
+  skipNullWaves() { while (this.hasWave(this.waveIndex) && this.data.waves[this.waveIndex] == null) this.waveIndex++; }
+  get finished() { return this.phase === 'Done'; }
+  advanceTime(dt) { this.time += dt; }
+  isDirectorWave(w) { return w.useDirectorBudget && !!this.data.directorConfig && this.data.directorConfig.enabled; }
+  nextActionTime() {
+    switch (this.phase) {
+      case 'WaveStart': return this.cursor + nonNeg(this.wave.preDelaySeconds);
+      case 'Scripted': return this.scriptedNextTime();
+      case 'DirectorDecide': return this.decisionTime;
+      case 'DirectorBurst': return this.decisionTime;
+      case 'WaveEnd': return this.waveEnd;
+      default: return Infinity;
+    }
+  }
+  groupSpawnTime(g, i) { return this.waveStart + nonNeg(g.startDelaySeconds) + i * nonNeg(g.spawnIntervalSeconds); }
+  nextScriptedGroup() {
+    const w = this.wave;
+    let best = -1, bestT = 0;
+    if (!w.groups || !this.groupNext) return -1;
+    for (let gi = 0; gi < w.groups.length; gi++) {
+      const g = w.groups[gi];
+      if (g == null || g.count <= 0 || this.groupNext[gi] >= g.count) continue;
+      const t = this.groupSpawnTime(g, this.groupNext[gi]);
+      if (best < 0 || t < bestT) { best = gi; bestT = t; }
+    }
+    return best;
+  }
+  scriptedNextTime() {
+    const gi = this.nextScriptedGroup();
+    if (gi < 0) return this.waveEnd;
+    return this.groupSpawnTime(this.wave.groups[gi], this.groupNext[gi]);
+  }
+  step(sink, aliveCount) {
+    const d = this.data;
+    switch (this.phase) {
+      case 'WaveStart': {
+        const w = this.wave;
+        this.waveStart = this.cursor + nonNeg(w.preDelaySeconds);
+        this.time = Math.max(this.time, this.waveStart);
+        if (this.isDirectorWave(w)) { this.beginDirector(w); this.phase = 'DirectorDecide'; }
+        else {
+          this.groupNext = new Array(w.groups ? w.groups.length : 0).fill(0);
+          this.scriptedAny = false;
+          this.waveEnd = this.waveStart;
+          this.phase = 'Scripted';
+        }
+        break;
+      }
+      case 'Scripted': this.stepScripted(sink); break;
+      case 'DirectorDecide': this.stepDirectorDecide(aliveCount); break;
+      case 'DirectorBurst': this.stepDirectorBurst(sink, aliveCount); break;
+      case 'WaveEnd': {
+        const w = this.wave;
+        this.cursor = this.waveEnd + nonNeg(w.restAfterSeconds);
+        this.waveIndex++;
+        this.skipNullWaves();
+        if (this.hasWave(this.waveIndex)) this.phase = 'WaveStart';
+        else { this.totalDuration = this.cursor; this.phase = 'Done'; }
+        break;
+      }
+    }
+  }
+  emit(sink, e) { this.allEvents.push(e); if (sink && sink !== this.allEvents) sink.push(e); }
+  stepScripted(sink) {
+    const d = this.data, w = this.wave;
+    const gi = this.nextScriptedGroup();
+    if (gi < 0) { this.phase = 'WaveEnd'; return; }
+    const g = w.groups[gi];
+    const i = this.groupNext[gi];
+    const t = this.groupSpawnTime(g, i);
+    const arch = findArchetype(d, g.enemyId);
+    const p = computeSpawnPoint(g.pattern, i, g.count, d.arenaHalfWidth, d.arenaHalfHeight, g.radius, g.arcStartDeg, g.arcSweepDeg, g.clusterSpread, g.fixedPointIndex, this.rng);
+    const roll = this.rng.nextDouble();
+    const boss = arch != null && arch.isBoss;
+    const elite = arch != null && arch.isEliteCapable && !boss && roll < g.eliteChance;
+    let cost = arch == null ? 0.0 : arch.creditCost;
+    let threat = arch == null ? 0.0 : arch.threatScore;
+    const cfg = d.directorConfig;
+    if (elite) {
+      const em = cfg == null ? 1.0 : cfg.eliteCostMultiplier;
+      if (em > 1.0) { cost *= em; threat *= em; }
+      else threat *= 2.0;
+    }
+    this.emit(sink, { timeSeconds: t, waveNumber: w.waveNumber, enemyId: g.enemyId == null ? '' : g.enemyId, isElite: elite, isBoss: boss, x: p.x, y: p.y, pattern: g.pattern, creditSpent: cost, threatScore: threat });
+    if (!this.scriptedAny || t > this.waveEnd) this.waveEnd = t;
+    this.scriptedAny = true;
+    this.time = Math.max(this.time, t);
+    this.groupNext[gi] = i + 1;
+  }
+  beginDirector(w) {
+    const d = this.data, cfg = d.directorConfig;
+    const exp = Math.max(0, w.waveNumber - 1);
+    const m = cfg.waveCreditMultiplier;
+    this.scale = 1.0;
+    if (m > 0.0) for (let i = 0; i < exp; i++) this.scale *= m;
+    this.credits = cfg.startingCredits * this.scale;
+    if (this.credits < 0.0) this.credits = 0.0;
+    this.lastBurstTime = -Infinity;
+    this.decisionTime = this.waveStart;
+    this.waveEnd = this.waveStart + nonNeg(w.directorDurationSeconds);
+    this.phaseSpawned = 0;
+    this.pool = [];
+    this.minCost = Infinity;
+    if (d.archetypes) for (const a of d.archetypes) {
+      if (a == null) continue;
+      if (a.minWave <= w.waveNumber && a.creditCost > 0.0) { this.pool.push(a); if (a.creditCost < this.minCost) this.minCost = a.creditCost; }
+    }
+    let ratio = cfg.minBurstSpendRatio;
+    if (Number.isNaN(ratio) || ratio < 0.0) ratio = 0.0;
+    this.threshold = Math.max(this.minCost, ratio * cfg.startingCredits * this.scale);
+  }
+  get income() { return Math.max(0.0, this.data.directorConfig.creditsPerSecond) * this.scale; }
+  alive(aliveCount) { return this.live ? Math.max(0, aliveCount) : this.phaseSpawned; }
+  capReached(aliveCount) {
+    const cap = this.data.directorConfig.maxConcurrentEnemies;
+    if (cap <= 0) return false;
+    return this.alive(aliveCount) >= cap;
+  }
+  stepDirectorDecide(aliveCount) {
+    const cfg = this.data.directorConfig;
+    const t = this.decisionTime;
+    if (t > this.waveEnd + EPS || this.pool.length === 0) { this.phase = 'WaveEnd'; return; }
+    this.time = Math.max(this.time, t);
+    const cd = nonNeg(cfg.burstCooldownSeconds);
+    const cooldownOk = this.lastBurstTime === -Infinity || t + EPS >= this.lastBurstTime + cd;
+    if (cooldownOk && this.credits + EPS >= this.threshold && !this.capReached(aliveCount)) {
+      this.burstStartCredits = this.credits;
+      this.burstGuard = 0;
+      this.phase = 'DirectorBurst';
+      return;
+    }
+    let next = Infinity;
+    if (!cooldownOk) next = this.lastBurstTime + cd;
+    if (this.credits < this.threshold && this.income > 0.0) {
+      const tCredits = t + (this.threshold - this.credits) / this.income;
+      if (tCredits < next) next = tCredits;
+    }
+    if (this.live && this.capReached(aliveCount) && cooldownOk && this.credits + EPS >= this.threshold) {
+      const retry = t + 0.25;
+      if (retry < next) next = retry;
+    }
+    if (next === Infinity || next <= t + EPS) {
+      if (next !== Infinity && next <= t + EPS && this.live && this.capReached(aliveCount)) next = t + 0.25;
+      else { this.finishDirectorPhase(t); return; }
+    }
+    if (next > this.waveEnd + EPS) { this.finishDirectorPhase(t); return; }
+    this.credits += (next - t) * this.income;
+    this.decisionTime = next;
+  }
+  finishDirectorPhase(t) {
+    this.credits += Math.max(0.0, this.waveEnd - t) * this.income;
+    this.phase = 'WaveEnd';
+  }
+  stepDirectorBurst(sink, aliveCount) {
+    const d = this.data, cfg = d.directorConfig, w = this.wave;
+    const t = this.decisionTime;
+    let cheapestAffordable = Infinity;
+    for (let i = 0; i < this.pool.length; i++)
+      if (this.pool[i].creditCost <= this.credits + EPS && this.pool[i].creditCost < cheapestAffordable) cheapestAffordable = this.pool[i].creditCost;
+    let ratio = cfg.minBurstSpendRatio;
+    if (Number.isNaN(ratio) || ratio < 0.0) ratio = 0.0;
+    const spent = this.burstStartCredits - this.credits;
+    const spentEnough = ratio > 0.0 && spent + EPS >= ratio * this.burstStartCredits && spent > 0.0;
+    if (this.burstGuard++ > 100000 || cheapestAffordable === Infinity || this.capReached(aliveCount) || spentEnough) {
+      this.lastBurstTime = t;
+      this.phase = 'DirectorDecide';
+      const cd = nonNeg(cfg.burstCooldownSeconds);
+      let next = t + cd;
+      if (cd <= 0.0) {
+        if (cheapestAffordable !== Infinity && !this.capReached(aliveCount) && this.credits + EPS >= this.threshold && this.burstGuard <= 100000) {
+          this.burstStartCredits = this.credits;
+          this.phase = 'DirectorBurst';
+          return;
+        }
+        if (this.credits < this.threshold && this.income > 0.0) next = t + (this.threshold - this.credits) / this.income;
+        else next = Infinity;
+      }
+      if (next === Infinity || next > this.waveEnd + EPS) { this.finishDirectorPhase(t); return; }
+      this.credits += (next - t) * this.income;
+      this.decisionTime = next;
+      this.phase = 'DirectorDecide';
+      return;
+    }
+    const affordable = [];
+    for (let i = 0; i < this.pool.length; i++) if (this.pool[i].creditCost <= this.credits + EPS) affordable.push(this.pool[i]);
+    const pick = this.rng.nextInt(0, affordable.length);
+    const arch = affordable[pick];
+    const eliteRoll = this.rng.nextDouble();
+    let chance = cfg.eliteChancePerWave * Math.max(1, w.waveNumber);
+    if (chance > 1.0) chance = 1.0;
+    const em = cfg.eliteCostMultiplier > 0.0 ? cfg.eliteCostMultiplier : 1.0;
+    const elite = arch.isEliteCapable && !arch.isBoss && eliteRoll < chance && arch.creditCost * em <= this.credits + EPS;
+    const cost = elite ? arch.creditCost * em : arch.creditCost;
+    let threat = arch.threatScore;
+    if (elite) threat *= em > 1.0 ? em : 2.0;
+    const p = computeSpawnPoint(0, 0, 1, d.arenaHalfWidth, d.arenaHalfHeight, 0.0, 0.0, 0.0, 0.0, 0, this.rng);
+    this.credits -= cost;
+    this.phaseSpawned++;
+    this.emit(sink, { timeSeconds: t, waveNumber: w.waveNumber, enemyId: arch.enemyId == null ? '' : arch.enemyId, isElite: elite, isBoss: arch.isBoss, x: p.x, y: p.y, pattern: 0, creditSpent: cost, threatScore: threat });
+  }
+}
+
+function simulateAll(data, seed) {
+  const core = new SchedulerCore(data, seed, false);
+  core.reset();
+  let guard = 0;
+  while (!core.finished && guard++ < 10000000) core.step(null, 0);
+  return { events: core.allEvents, report: buildReport(data, core.allEvents, core.totalDuration) };
+}
+
+class WaveRuntimeRunner {
+  constructor(data, seed) { if (data) this.reset(data, seed); }
+  reset(data, seed) { this.data = data; this.seed = seed; this.core = new SchedulerCore(data, seed, true); this.core.reset(); }
+  get currentTime() { return this.core ? this.core.time : 0; }
+  get isFinished() { return !this.core || this.core.finished; }
+  tick(deltaTime, currentAliveCount, outSpawns) {
+    if (!this.core) return 0;
+    let dt = deltaTime;
+    if (Number.isNaN(dt) || dt < 0) dt = 0;
+    this.core.advanceTime(dt);
+    const before = outSpawns ? outSpawns.length : 0;
+    let guard = 0;
+    while (!this.core.finished && this.core.nextActionTime() <= this.core.time + EPS && guard++ < 10000000) this.core.step(outSpawns, currentAliveCount);
+    return outSpawns ? outSpawns.length - before : 0;
+  }
+}
+
+// ------------------------------------------------------------------ pacing
+function f3(v) {
+  // C# "0.###" invariant formatting
+  let s = v.toFixed(3);
+  s = s.replace(/\.?0+$/, '');
+  if (s === '-0') s = '0';
+  return s;
+}
+function buildReport(data, events, totalDuration) {
+  events = events || [];
+  const sorted = events.slice().sort((a, b) => a.timeSeconds - b.timeSeconds);
+  const r = { totalDurationSeconds: totalDuration, totalEnemies: sorted.length, totalBosses: 0, totalElites: 0, totalCreditsSpent: 0, peakEnemiesPerSecond: 0, peakThreatPerSecond: 0, longestDeadAirSeconds: 0, maxSimultaneousBurst: 0, timelineBuckets: [], warnings: [] };
+  for (const e of sorted) { if (e.isBoss) r.totalBosses++; if (e.isElite) r.totalElites++; r.totalCreditsSpent += e.creditSpent; }
+  let last = totalDuration;
+  if (sorted.length > 0 && sorted[sorted.length - 1].timeSeconds > last) last = sorted[sorted.length - 1].timeSeconds;
+  let bucketCount = Math.floor(last + EPS) + 1;
+  if (bucketCount < 1) bucketCount = 1;
+  if (bucketCount > 100000) bucketCount = 100000;
+  for (let i = 0; i < bucketCount; i++) r.timelineBuckets.push({ startSeconds: i, enemyCount: 0, threat: 0, bossCount: 0, eliteCount: 0 });
+  for (const e of sorted) {
+    let b = Math.floor(e.timeSeconds + EPS);
+    if (b < 0) b = 0;
+    if (b >= bucketCount) b = bucketCount - 1;
+    const bk = r.timelineBuckets[b];
+    bk.enemyCount++; bk.threat += e.threatScore;
+    if (e.isBoss) bk.bossCount++;
+    if (e.isElite) bk.eliteCount++;
+  }
+  for (const bk of r.timelineBuckets) {
+    if (bk.enemyCount > r.peakEnemiesPerSecond) r.peakEnemiesPerSecond = bk.enemyCount;
+    if (bk.threat > r.peakThreatPerSecond) r.peakThreatPerSecond = bk.threat;
+  }
+  let prev = 0, longest = 0;
+  for (const e of sorted) { const gap = e.timeSeconds - prev; if (gap > longest) longest = gap; prev = e.timeSeconds; }
+  if (totalDuration - prev > longest) longest = totalDuration - prev;
+  r.longestDeadAirSeconds = longest < 0 ? 0 : longest;
+  let maxBurst = 0, j = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    if (j < i) j = i;
+    while (j < sorted.length && sorted[j].timeSeconds <= sorted[i].timeSeconds + 0.25 + EPS) j++;
+    const c = j - i;
+    if (c > maxBurst) maxBurst = c;
+  }
+  r.maxSimultaneousBurst = maxBurst;
+  r.warnings = audit(data, sorted, r);
+  return r;
+}
+function audit(data, sortedEvents, report) {
+  const warnings = [];
+  if (!data) { warnings.push('Sequence data is null.'); return warnings; }
+  if (data.archetypes) for (const a of data.archetypes) {
+    if (a == null) continue;
+    if (a.creditCost <= 0.0) warnings.push("Archetype '" + a.enemyId + "' has a negative or zero credit cost (" + f3(a.creditCost) + ").");
+  }
+  let anyDirector = false;
+  if (data.waves) {
+    for (let wi = 0; wi < data.waves.length; wi++) {
+      const w = data.waves[wi];
+      if (w == null) continue;
+      const label = 'Wave ' + w.waveNumber;
+      const director = w.useDirectorBudget && !!data.directorConfig && data.directorConfig.enabled;
+      if (director) {
+        anyDirector = true;
+        let pool = 0;
+        if (data.archetypes) for (const a of data.archetypes) if (a != null && a.minWave <= w.waveNumber && a.creditCost > 0.0) pool++;
+        if (pool === 0) warnings.push(label + ' uses the AI Director but no archetype is available (all have minWave above ' + w.waveNumber + ' or non-positive cost).');
+        continue;
+      }
+      if (w.useDirectorBudget && !director) warnings.push(label + ' requests the AI Director but the Director is disabled; its spawn groups are used instead.');
+      if (!w.groups || w.groups.length === 0) { warnings.push(label + ' has no spawn groups.'); continue; }
+      for (const g of w.groups) {
+        if (g == null) continue;
+        if (g.count <= 0) warnings.push(label + " group '" + g.groupId + "' has zero or negative count.");
+        if (findArchetype(data, g.enemyId) == null) warnings.push(label + " group '" + g.groupId + "' references missing enemy archetype '" + g.enemyId + "'.");
+      }
+    }
+  }
+  if (anyDirector && data.archetypes) {
+    let maxDirectorWave = -2147483648;
+    for (const w of data.waves) if (w != null && w.useDirectorBudget && w.waveNumber > maxDirectorWave) maxDirectorWave = w.waveNumber;
+    for (const a of data.archetypes) {
+      if (a == null) continue;
+      if (a.minWave > maxDirectorWave) warnings.push("Archetype '" + a.enemyId + "' has minWave " + a.minWave + ' which is unreachable by any Director wave.');
+    }
+  }
+  if (report) {
+    if (report.longestDeadAirSeconds > 10.0) warnings.push('Dead air: longest gap without spawns is ' + f3(report.longestDeadAirSeconds) + 's (> 10s).');
+    if (report.maxSimultaneousBurst >= 25) warnings.push('Burst spike: ' + report.maxSimultaneousBurst + ' spawns within 0.25s (>= 25).');
+  }
+  return warnings;
+}
+
+// ------------------------------------------------------------------ data helpers
+function normalizeData(o) {
+  o = o || {};
+  const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)) ? Number(v) : d);
+  const int = (v, d) => Math.round(num(v, d));
+  const bool = (v, d) => typeof v === 'boolean' ? v : (typeof v === 'number' ? v !== 0 : (typeof v === 'string' ? v.trim().toLowerCase() === 'true' : d));
+  const str = (v, d) => typeof v === 'string' ? v : (typeof v === 'number' ? String(v) : (typeof v === 'boolean' ? String(v) : d));
+  const c = o.directorConfig || {};
+  const d = {
+    sequenceId: str(o.sequenceId, ''), sequenceName: str(o.sequenceName, ''),
+    arenaHalfWidth: num(o.arenaHalfWidth, 10), arenaHalfHeight: num(o.arenaHalfHeight, 6),
+    directorConfig: {
+      enabled: bool(c.enabled, true), startingCredits: num(c.startingCredits, 10), creditsPerSecond: num(c.creditsPerSecond, 1),
+      waveCreditMultiplier: num(c.waveCreditMultiplier, 1.2), maxConcurrentEnemies: int(c.maxConcurrentEnemies, 20),
+      burstCooldownSeconds: num(c.burstCooldownSeconds, 3), minBurstSpendRatio: num(c.minBurstSpendRatio, 0.5),
+      eliteCostMultiplier: num(c.eliteCostMultiplier, 2), eliteChancePerWave: num(c.eliteChancePerWave, 0.02)
+    },
+    archetypes: [], waves: []
+  };
+  for (const a of (Array.isArray(o.archetypes) ? o.archetypes : [])) {
+    if (!a || typeof a !== 'object') continue;
+    const id = str(a.enemyId, '');
+    d.archetypes.push({ enemyId: id, displayName: str(a.displayName, id), colorHex: str(a.colorHex, '#FFFFFF'), creditCost: num(a.creditCost, 1), threatScore: num(a.threatScore, 1), minWave: int(a.minWave, 1), isBoss: bool(a.isBoss, false), isEliteCapable: bool(a.isEliteCapable, false), moveSpeed: num(a.moveSpeed, 3), hp: num(a.hp, 10) });
+  }
+  for (const w of (Array.isArray(o.waves) ? o.waves : [])) {
+    if (!w || typeof w !== 'object') continue;
+    const wd = { waveNumber: int(w.waveNumber, 1), waveName: str(w.waveName, ''), preDelaySeconds: num(w.preDelaySeconds, 0), restAfterSeconds: num(w.restAfterSeconds, 0), isBossWave: bool(w.isBossWave, false), useDirectorBudget: bool(w.useDirectorBudget, false), directorDurationSeconds: num(w.directorDurationSeconds, 30), groups: [] };
+    for (const g of (Array.isArray(w.groups) ? w.groups : [])) {
+      if (!g || typeof g !== 'object') continue;
+      wd.groups.push({ groupId: str(g.groupId, ''), enemyId: str(g.enemyId, ''), count: int(g.count, 1), startDelaySeconds: num(g.startDelaySeconds, 0), spawnIntervalSeconds: num(g.spawnIntervalSeconds, 1), pattern: parsePattern(g.pattern), radius: num(g.radius, 5), arcStartDeg: num(g.arcStartDeg, 0), arcSweepDeg: num(g.arcSweepDeg, 90), clusterSpread: num(g.clusterSpread, 1), eliteChance: num(g.eliteChance, 0), fixedPointIndex: int(g.fixedPointIndex, 0) });
+    }
+    d.waves.push(wd);
+  }
+  return d;
+}
+function parsePattern(v) {
+  if (typeof v === 'number') { const n = Math.trunc(v); return n >= 0 && n <= 4 ? n : 0; }
+  if (typeof v !== 'string') return 0;
+  const s = v.trim().toLowerCase();
+  for (let i = 0; i < PATTERNS.length; i++) if (PATTERNS[i].toLowerCase() === s) return i;
+  if (/^[+-]?\d+$/.test(s)) { const k = parseInt(s, 10); if (k >= 0 && k <= 4) return k; }
+  return 0;
+}
+function clone(d) { return JSON.parse(JSON.stringify(d)); }
+
+// ------------------------------------------------------------------ JSON export (matches C# writer)
+function jsonNum(v) {
+  if (!isFinite(v)) return '0';
+  if (Number.isInteger(v)) return Object.is(v, -0) ? '0' : String(v);
+  return String(v);
+}
+function jsonStr(s) {
+  s = s == null ? '' : String(s);
+  let out = '"';
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (ch === '"') out += '\\"';
+    else if (ch === '\\') out += '\\\\';
+    else if (ch === '\n') out += '\\n';
+    else if (ch === '\r') out += '\\r';
+    else if (ch === '\t') out += '\\t';
+    else if (c < 0x20) out += '\\u' + c.toString(16).padStart(4, '0');
+    else out += ch;
+  }
+  return out + '"';
+}
+function toJson(d, pretty) {
+  pretty = pretty !== false;
+  d = d || normalizeData({});
+  const lines = [];
+  const ind = n => pretty ? '  '.repeat(n) : '';
+  const nl = pretty ? '\n' : '';
+  const sep = pretty ? ': ' : ':';
+  // generic serializer over ordered entries
+  const write = (value, level) => {
+    if (Array.isArray(value)) {
+      if (value.length === 0) return '[]';
+      return '[' + nl + value.map(v => ind(level + 1) + write(v, level + 1)).join(',' + nl) + nl + ind(level) + ']';
+    }
+    if (value && typeof value === 'object') {
+      const keys = Object.keys(value);
+      if (keys.length === 0) return '{}';
+      return '{' + nl + keys.map(k => ind(level + 1) + jsonStr(k) + sep + write(value[k], level + 1)).join(',' + nl) + nl + ind(level) + '}';
+    }
+    if (typeof value === 'string') return jsonStr(value);
+    if (typeof value === 'boolean') return value ? 'true' : 'false';
+    return jsonNum(value);
+  };
+  const cfg = d.directorConfig;
+  const obj = {
+    format: 'WaveSpawnPro', version: 1,
+    sequenceId: d.sequenceId, sequenceName: d.sequenceName,
+    arenaHalfWidth: d.arenaHalfWidth, arenaHalfHeight: d.arenaHalfHeight,
+    directorConfig: {
+      enabled: cfg.enabled, startingCredits: cfg.startingCredits, creditsPerSecond: cfg.creditsPerSecond, waveCreditMultiplier: cfg.waveCreditMultiplier,
+      maxConcurrentEnemies: cfg.maxConcurrentEnemies, burstCooldownSeconds: cfg.burstCooldownSeconds, minBurstSpendRatio: cfg.minBurstSpendRatio,
+      eliteCostMultiplier: cfg.eliteCostMultiplier, eliteChancePerWave: cfg.eliteChancePerWave
+    },
+    archetypes: d.archetypes.filter(a => a).map(a => ({ enemyId: a.enemyId, displayName: a.displayName, colorHex: a.colorHex, creditCost: a.creditCost, threatScore: a.threatScore, minWave: a.minWave, isBoss: a.isBoss, isEliteCapable: a.isEliteCapable, moveSpeed: a.moveSpeed, hp: a.hp })),
+    waves: d.waves.filter(w => w).map(w => ({
+      waveNumber: w.waveNumber, waveName: w.waveName, preDelaySeconds: w.preDelaySeconds, restAfterSeconds: w.restAfterSeconds, isBossWave: w.isBossWave,
+      useDirectorBudget: w.useDirectorBudget, directorDurationSeconds: w.directorDurationSeconds,
+      groups: w.groups.filter(g => g).map(g => ({ groupId: g.groupId, enemyId: g.enemyId, count: g.count, startDelaySeconds: g.startDelaySeconds, spawnIntervalSeconds: g.spawnIntervalSeconds, pattern: PATTERNS[g.pattern], radius: g.radius, arcStartDeg: g.arcStartDeg, arcSweepDeg: g.arcSweepDeg, clusterSpread: g.clusterSpread, eliteChance: g.eliteChance, fixedPointIndex: g.fixedPointIndex }))
+    }))
+  };
+  return write(obj, 0);
+}
+function fromJson(text) { return normalizeData(JSON.parse(text)); }
+
+// ------------------------------------------------------------------ CSV
+function csvNum(v) {
+  if (!isFinite(v)) return '0';
+  // C# "R" format: shortest round-trip; JS String() is also shortest round-trip.
+  let s = String(v);
+  if (s.includes('e')) {
+    // Align exponent formatting with .NET (E+xx / E-xx, at least 2 digits)
+    s = s.replace(/e([+-]?)(\d+)/, (m, sg, ex) => 'E' + (sg === '-' ? '-' : '+') + ex.padStart(2, '0'));
+  }
+  return s;
+}
+function csvEscape(s) {
+  if (s == null) return '';
+  s = String(s);
+  if (/[,"\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function timelineToCsv(events) {
+  let sb = 'timeSeconds,waveNumber,enemyId,isElite,isBoss,x,y,pattern,creditSpent,threatScore\n';
+  for (const e of (events || [])) {
+    if (!e) continue;
+    sb += [csvNum(e.timeSeconds), String(e.waveNumber), csvEscape(e.enemyId), e.isElite ? 'true' : 'false', e.isBoss ? 'true' : 'false', csvNum(e.x), csvNum(e.y), PATTERNS[e.pattern], csvNum(e.creditSpent), csvNum(e.threatScore)].join(',') + '\n';
+  }
+  return sb;
+}
+function waveSummaryToCsv(data, events) {
+  let sb = 'waveNumber,waveName,startSeconds,endSeconds,isBossWave,useDirectorBudget,spawns,bosses,elites,creditsSpent,threat\n';
+  if (!data || !data.waves) return sb;
+  let cursor = 0;
+  for (const w of data.waves) {
+    if (w == null) continue;
+    const start = cursor + nonNeg(w.preDelaySeconds);
+    let spawns = 0, bosses = 0, elites = 0, credits = 0, threat = 0, lastSpawn = start;
+    for (const e of (events || [])) {
+      if (!e || e.waveNumber !== w.waveNumber) continue;
+      spawns++; if (e.isBoss) bosses++; if (e.isElite) elites++;
+      credits += e.creditSpent; threat += e.threatScore;
+      if (e.timeSeconds > lastSpawn) lastSpawn = e.timeSeconds;
+    }
+    const director = w.useDirectorBudget && !!data.directorConfig && data.directorConfig.enabled;
+    const end = director ? start + nonNeg(w.directorDurationSeconds) : lastSpawn;
+    sb += [String(w.waveNumber), csvEscape(w.waveName), csvNum(start), csvNum(end), w.isBossWave ? 'true' : 'false', director ? 'true' : 'false', String(spawns), String(bosses), String(elites), csvNum(credits), csvNum(threat)].join(',') + '\n';
+    cursor = end + nonNeg(w.restAfterSeconds);
+  }
+  return sb;
+}
+
+// ------------------------------------------------------------------ wave windows (for UI)
+function waveWindows(data) {
+  const out = [];
+  let cursor = 0;
+  for (const w of (data.waves || [])) {
+    if (!w) continue;
+    const start = cursor + nonNeg(w.preDelaySeconds);
+    out.push({ wave: w, start });
+    cursor = start; // placeholder, replaced below
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ presets (mirror of WavePresets.cs)
+const PRESET_NAMES = ['Horde Survival 10-Min', 'Classic Tower Defense 10-Wave', 'Twin-Stick Arena Boss Rush', 'Risk-Style AI Director Endless', 'Sci-Fi Corridor Defense'];
+function A(id, name, color, cost, threat, minWave, boss, elite, speed, hp) { return { enemyId: id, displayName: name, colorHex: color, creditCost: cost, threatScore: threat, minWave: minWave, isBoss: boss, isEliteCapable: elite, moveSpeed: speed, hp: hp }; }
+function G(gid, enemy, count, delay, interval, pattern, radius, arcStart, arcSweep, spread, elite, fixedIdx) { return { groupId: gid, enemyId: enemy, count: count, startDelaySeconds: delay, spawnIntervalSeconds: interval, pattern: pattern, radius: radius, arcStartDeg: arcStart, arcSweepDeg: arcSweep, clusterSpread: spread, eliteChance: elite, fixedPointIndex: fixedIdx }; }
+function W(n, name, pre, rest, boss, groups) { return { waveNumber: n, waveName: name, preDelaySeconds: pre, restAfterSeconds: rest, isBossWave: boss, useDirectorBudget: false, directorDurationSeconds: 30.0, groups: groups }; }
+function DW(n, name, pre, rest, duration) { return { waveNumber: n, waveName: name, preDelaySeconds: pre, restAfterSeconds: rest, isBossWave: false, useDirectorBudget: true, directorDurationSeconds: duration, groups: [] }; }
+function defaultDirector() { return { enabled: true, startingCredits: 10.0, creditsPerSecond: 1.0, waveCreditMultiplier: 1.2, maxConcurrentEnemies: 20, burstCooldownSeconds: 3.0, minBurstSpendRatio: 0.5, eliteCostMultiplier: 2.0, eliteChancePerWave: 0.02 }; }
+const RP = 0, RING = 1, ARC = 2, CL = 3, FP = 4;
+function hordeSurvival() {
+  const d = { sequenceId: 'horde_survival_10min', sequenceName: 'Horde Survival 10-Min', arenaHalfWidth: 12.0, arenaHalfHeight: 7.0,
+    directorConfig: { enabled: false, startingCredits: 10.0, creditsPerSecond: 1.0, waveCreditMultiplier: 1.15, maxConcurrentEnemies: 60, burstCooldownSeconds: 4.0, minBurstSpendRatio: 0.5, eliteCostMultiplier: 2.0, eliteChancePerWave: 0.03 }, archetypes: [], waves: [] };
+  d.archetypes.push(A('shambler', 'Shambler', '#7BC96F', 1.0, 1.0, 1, false, true, 1.6, 20.0));
+  d.archetypes.push(A('runner', 'Runner', '#F2C14E', 2.0, 2.0, 1, false, true, 4.2, 12.0));
+  d.archetypes.push(A('brute', 'Brute', '#E8743B', 5.0, 6.0, 1, false, true, 1.2, 120.0));
+  d.archetypes.push(A('spitter', 'Spitter', '#9B6DFF', 3.0, 3.5, 1, false, false, 2.0, 30.0));
+  d.archetypes.push(A('horde_king', 'Horde King', '#FF3B5C', 25.0, 40.0, 1, true, false, 1.0, 1500.0));
+  for (let i = 1; i <= 10; i++) {
+    const groups = [];
+    groups.push(G('w' + i + '_shamblers', 'shambler', 8 + 3 * i, 0.0, 0.6, RP, 0.0, 0.0, 0.0, 0.0, 0.02 * i, 0));
+    if (i >= 2) groups.push(G('w' + i + '_runners', 'runner', 2 * i, 12.0, 0.8, ARC, 11.0, 180.0 + 30.0 * i, 120.0, 0.0, 0.05, 0));
+    if (i >= 3) groups.push(G('w' + i + '_spitters', 'spitter', i, 25.0, 1.5, RING, 10.0, 0.0, 0.0, 0.0, 0.0, 0));
+    if (i >= 4) groups.push(G('w' + i + '_brutes', 'brute', Math.trunc(i / 2), 38.0, 3.0, CL, 0.0, 0.0, 0.0, 1.5, 0.1, i % 4));
+    const boss = i === 5 || i === 10;
+    if (boss) groups.push(G('w' + i + '_boss', 'horde_king', i === 10 ? 2 : 1, 45.0, 2.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 6));
+    d.waves.push(W(i, 'Minute ' + i, 2.0, 3.0, boss, groups));
+  }
+  return d;
+}
+function towerDefense() {
+  const dc = defaultDirector(); dc.enabled = false;
+  const d = { sequenceId: 'tower_defense_10wave', sequenceName: 'Classic Tower Defense 10-Wave', arenaHalfWidth: 10.0, arenaHalfHeight: 6.0, directorConfig: dc, archetypes: [], waves: [] };
+  d.archetypes.push(A('grunt', 'Grunt', '#6FB1FC', 1.0, 1.0, 1, false, false, 2.0, 30.0));
+  d.archetypes.push(A('scout', 'Scout', '#F7E26B', 1.5, 1.5, 1, false, false, 3.8, 18.0));
+  d.archetypes.push(A('armored', 'Armored', '#A0A7B4', 4.0, 5.0, 1, false, true, 1.4, 160.0));
+  d.archetypes.push(A('flyer', 'Flyer', '#7FE3D4', 3.0, 3.0, 1, false, false, 3.0, 40.0));
+  d.archetypes.push(A('warlord', 'Warlord', '#FF4F81', 30.0, 50.0, 1, true, false, 1.0, 2500.0));
+  for (let i = 1; i <= 10; i++) {
+    const groups = [];
+    groups.push(G('w' + i + '_laneA', 'grunt', 6 + 2 * i, 0.0, 0.9, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 7));
+    if (i >= 3) groups.push(G('w' + i + '_laneB', 'scout', i, 4.0, 0.5, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 0));
+    if (i >= 5) groups.push(G('w' + i + '_armor', 'armored', i - 3, 8.0, 2.0, FP, 0.0, 0.0, 0.0, 0.0, 0.15, 3));
+    if (i >= 6) groups.push(G('w' + i + '_air', 'flyer', i - 4, 10.0, 1.2, ARC, 9.0, 60.0, 60.0, 0.0, 0.0, 0));
+    const boss = i === 10;
+    if (boss) groups.push(G('w10_boss', 'warlord', 1, 20.0, 1.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 7));
+    d.waves.push(W(i, boss ? 'Final Siege' : 'Wave ' + i, 2.0, 6.0, boss, groups));
+  }
+  return d;
+}
+function bossRush() {
+  const dc = defaultDirector(); dc.enabled = false;
+  const d = { sequenceId: 'twinstick_boss_rush', sequenceName: 'Twin-Stick Arena Boss Rush', arenaHalfWidth: 9.0, arenaHalfHeight: 9.0, directorConfig: dc, archetypes: [], waves: [] };
+  d.archetypes.push(A('drone', 'Drone', '#5CE1E6', 1.0, 1.0, 1, false, true, 3.0, 15.0));
+  d.archetypes.push(A('charger', 'Charger', '#FFB347', 3.0, 3.0, 1, false, true, 5.0, 45.0));
+  d.archetypes.push(A('turret_bot', 'Turret Bot', '#C792EA', 4.0, 4.0, 1, false, false, 0.0, 80.0));
+  d.archetypes.push(A('guardian', 'Guardian', '#FF5C8A', 20.0, 30.0, 1, true, false, 1.8, 900.0));
+  d.archetypes.push(A('overlord', 'Overlord', '#FF2E2E', 40.0, 60.0, 1, true, false, 1.2, 2200.0));
+  for (let i = 1; i <= 6; i++) {
+    const groups = [];
+    groups.push(G('r' + i + '_ring', 'drone', 6 + 2 * i, 0.0, 0.15, RING, 7.5, 0.0, 0.0, 0.0, 0.1, 0));
+    groups.push(G('r' + i + '_chargers', 'charger', i, 6.0, 1.0, CL, 0.0, 0.0, 0.0, 2.0, 0.2, (i + 3) % 8));
+    if (i >= 3) groups.push(G('r' + i + '_turrets', 'turret_bot', 2, 10.0, 0.5, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 1));
+    const boss = i % 2 === 0;
+    if (boss) groups.push(G('r' + i + '_boss', i === 6 ? 'overlord' : 'guardian', 1, 14.0, 1.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 8));
+    d.waves.push(W(i, boss ? 'Boss Round ' + i : 'Round ' + i, 2.0, 5.0, boss, groups));
+  }
+  return d;
+}
+function directorEndless() {
+  const d = { sequenceId: 'director_endless', sequenceName: 'Risk-Style AI Director Endless', arenaHalfWidth: 11.0, arenaHalfHeight: 6.5,
+    directorConfig: { enabled: true, startingCredits: 12.0, creditsPerSecond: 1.6, waveCreditMultiplier: 1.18, maxConcurrentEnemies: 80, burstCooldownSeconds: 5.0, minBurstSpendRatio: 0.6, eliteCostMultiplier: 2.5, eliteChancePerWave: 0.025 }, archetypes: [], waves: [] };
+  d.archetypes.push(A('infected', 'Infected', '#8FBF6A', 1.0, 1.0, 1, false, true, 2.2, 25.0));
+  d.archetypes.push(A('hunter', 'Hunter', '#E0A458', 4.0, 4.5, 2, false, true, 5.5, 50.0));
+  d.archetypes.push(A('bloater', 'Bloater', '#B5D66B', 6.0, 6.0, 3, false, false, 1.0, 200.0));
+  d.archetypes.push(A('stalker', 'Stalker', '#6C8CFF', 5.0, 5.5, 4, false, true, 4.0, 70.0));
+  d.archetypes.push(A('tank', 'Tank', '#D64545', 30.0, 45.0, 6, true, false, 1.5, 3000.0));
+  for (let i = 1; i <= 8; i++) d.waves.push(DW(i, 'Director Phase ' + i, 2.0, 6.0, 40.0 + 5.0 * i));
+  return d;
+}
+function corridorDefense() {
+  const d = { sequenceId: 'scifi_corridor_defense', sequenceName: 'Sci-Fi Corridor Defense', arenaHalfWidth: 14.0, arenaHalfHeight: 4.0,
+    directorConfig: { enabled: true, startingCredits: 8.0, creditsPerSecond: 1.2, waveCreditMultiplier: 1.25, maxConcurrentEnemies: 60, burstCooldownSeconds: 6.0, minBurstSpendRatio: 0.5, eliteCostMultiplier: 2.0, eliteChancePerWave: 0.03 }, archetypes: [], waves: [] };
+  d.archetypes.push(A('trooper', 'Trooper', '#7AA2F7', 1.0, 1.0, 1, false, true, 2.5, 35.0));
+  d.archetypes.push(A('shock_drone', 'Shock Drone', '#F7768E', 2.0, 2.5, 1, false, true, 4.5, 20.0));
+  d.archetypes.push(A('mech', 'Mech', '#BB9AF7', 8.0, 9.0, 2, false, true, 1.2, 400.0));
+  d.archetypes.push(A('sniper', 'Sniper', '#E0AF68', 3.0, 4.0, 2, false, false, 1.8, 30.0));
+  d.archetypes.push(A('dreadnought', 'Dreadnought', '#FF3864', 35.0, 55.0, 4, true, false, 0.8, 3500.0));
+  d.waves.push(W(1, 'Breach', 2.0, 3.0, false, [G('w1_doorL', 'trooper', 6, 0.0, 1.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 7), G('w1_doorR', 'trooper', 4, 5.0, 1.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 5)]));
+  d.waves.push(W(2, 'Drone Swarm', 2.0, 3.0, false, [G('w2_drones', 'shock_drone', 10, 0.0, 0.4, ARC, 6.0, 120.0, 120.0, 0.0, 0.1, 0), G('w2_snipers', 'sniper', 2, 6.0, 2.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 2)]));
+  d.waves.push(DW(3, 'Director Pressure I', 2.0, 3.0, 35.0));
+  d.waves.push(W(4, 'Mech Assault', 2.0, 3.0, false, [G('w4_mechs', 'mech', 2, 0.0, 4.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 7), G('w4_escort', 'trooper', 8, 2.0, 0.8, CL, 0.0, 0.0, 0.0, 1.2, 0.15, 7)]));
+  d.waves.push(DW(5, 'Director Pressure II', 2.0, 3.0, 40.0));
+  d.waves.push(W(6, 'Dreadnought', 2.0, 4.0, true, [G('w6_boss', 'dreadnought', 1, 0.0, 1.0, FP, 0.0, 0.0, 0.0, 0.0, 0.0, 7), G('w6_guards', 'trooper', 10, 3.0, 1.0, ARC, 5.0, 90.0, 180.0, 0.0, 0.2, 0), G('w6_drones', 'shock_drone', 6, 8.0, 0.5, RING, 3.5, 0.0, 0.0, 0.0, 0.0, 0)]));
+  return d;
+}
+function createPreset(index) {
+  let i = index % 5;
+  if (i < 0) i += 5;
+  switch (i) { case 1: return towerDefense(); case 2: return bossRush(); case 3: return directorEndless(); case 4: return corridorDefense(); default: return hordeSurvival(); }
+}
+
+root.WaveSpawnCore = {
+  PATTERNS, WaveRng, dsin, dcos, getFixedPoint, computeSpawnPoint, simulateAll, WaveRuntimeRunner, buildReport, audit,
+  normalizeData, parsePattern, clone, toJson, fromJson, timelineToCsv, waveSummaryToCsv, createPreset, PRESET_NAMES, findArchetype
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* WaveSpawn Pro studio UI (shared by Pro app and Lite demo). Requires WaveSpawnCore. */
+(function () {
+'use strict';
+const C = window.WaveSpawnCore;
+const LITE = !!window.WAVESPAWN_LITE;
+const LITE_WAVES = 3;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (v, n) => { n = n == null ? 2 : n; return (Math.round(v * Math.pow(10, n)) / Math.pow(10, n)).toString(); };
+
+const state = {
+  data: null, preset: 0, seed: 42n, sim: null, events: [], report: null,
+  time: 0, playing: false, speed: 1, selectedWave: 0, exportTab: 'json', lastTs: 0, liteHiddenWaves: 0
+};
+
+function parseSeed(txt) {
+  try { const v = BigInt(String(txt).trim()); if (v < 0n) return 42n; return v & ((1n << 64n) - 1n); } catch (e) { return 42n; }
+}
+
+function loadPreset(i) {
+  if (LITE && i !== 0) { showToast('Lite includes 1 preset. Unlock all 5 presets in WaveSpawn Pro.'); return; }
+  state.preset = i;
+  let d = C.createPreset(i);
+  if (LITE && d.waves.length > LITE_WAVES) { state.liteHiddenWaves = d.waves.length - LITE_WAVES; d.waves = d.waves.slice(0, LITE_WAVES); }
+  else state.liteHiddenWaves = 0;
+  state.data = d;
+  state.selectedWave = 0;
+  resimulate();
+  renderAll();
+}
+
+function resimulate() {
+  state.sim = C.simulateAll(state.data, state.seed);
+  state.events = state.sim.events;
+  state.report = state.sim.report;
+  if (state.time > state.report.totalDurationSeconds) state.time = 0;
+}
+
+function changed() { resimulate(); renderAll(); }
+
+// ------------------------------------------------------------------ rendering
+function renderPresets() {
+  const box = $('#presetButtons');
+  box.innerHTML = '';
+  C.PRESET_NAMES.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn preset' + (i === state.preset ? ' active' : '') + (LITE && i !== 0 ? ' locked' : '');
+    b.textContent = (LITE && i !== 0 ? '🔒 ' : '') + n;
+    b.dataset.preset = String(i);
+    b.addEventListener('click', () => loadPreset(i));
+    box.appendChild(b);
+  });
+}
+
+function colorOf(id) {
+  const a = C.findArchetype(state.data, id);
+  const c = a && /^#[0-9a-fA-F]{6}$/.test(a.colorHex || '') ? a.colorHex : '#9aa4b2';
+  return c;
+}
+
+function currentWaveLabel() {
+  // determine wave by windows
+  let cursor = 0, label = '—';
+  for (const w of state.data.waves) {
+    const start = cursor + Math.max(0, w.preDelaySeconds);
+    if (state.time + 1e-9 >= start) label = 'Wave ' + w.waveNumber + ' · ' + w.waveName;
+    const director = w.useDirectorBudget && state.data.directorConfig.enabled;
+    let end;
+    if (director) end = start + Math.max(0, w.directorDurationSeconds);
+    else { end = start; for (const e of state.events) if (e.waveNumber === w.waveNumber && e.timeSeconds > end) end = e.timeSeconds; }
+    cursor = end + Math.max(0, w.restAfterSeconds);
+  }
+  return label;
+}
+
+function drawArena() {
+  const cv = $('#arenaCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#121826'); g.addColorStop(1, '#0b0f19');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const d = state.data;
+  const pad = 34;
+  const scale = Math.min((W - pad * 2) / (2 * d.arenaHalfWidth + 3), (H - pad * 2) / (2 * d.arenaHalfHeight + 3));
+  const cx = W / 2, cy = H / 2;
+  const sx = x => cx + x * scale, sy = y => cy - y * scale;
+  // grid
+  ctx.strokeStyle = 'rgba(120,140,180,0.10)'; ctx.lineWidth = 1;
+  for (let x = Math.ceil(-d.arenaHalfWidth); x <= d.arenaHalfWidth; x++) { ctx.beginPath(); ctx.moveTo(sx(x), sy(-d.arenaHalfHeight)); ctx.lineTo(sx(x), sy(d.arenaHalfHeight)); ctx.stroke(); }
+  for (let y = Math.ceil(-d.arenaHalfHeight); y <= d.arenaHalfHeight; y++) { ctx.beginPath(); ctx.moveTo(sx(-d.arenaHalfWidth), sy(y)); ctx.lineTo(sx(d.arenaHalfWidth), sy(y)); ctx.stroke(); }
+  // arena bounds
+  ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.strokeRect(sx(-d.arenaHalfWidth), sy(d.arenaHalfHeight), 2 * d.arenaHalfWidth * scale, 2 * d.arenaHalfHeight * scale);
+  ctx.setLineDash([]);
+  // fixed points
+  for (let k = 0; k < 9; k++) {
+    const p = C.getFixedPoint(k, d.arenaHalfWidth, d.arenaHalfHeight);
+    ctx.fillStyle = 'rgba(148,163,184,0.55)';
+    ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(148,163,184,0.8)'; ctx.font = '10px system-ui, sans-serif';
+    ctx.fillText(String(k), sx(p.x) + 5, sy(p.y) - 5);
+  }
+  // player marker
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 13, cy); ctx.lineTo(cx + 13, cy); ctx.moveTo(cx, cy - 13); ctx.lineTo(cx, cy + 13); ctx.stroke();
+
+  const LIFE = 9.0;
+  let visible = 0, spawned = 0;
+  for (const e of state.events) {
+    if (e.timeSeconds > state.time + 1e-9) break;
+    spawned++;
+    const age = state.time - e.timeSeconds;
+    if (age > LIFE) continue;
+    visible++;
+    const arch = C.findArchetype(d, e.enemyId);
+    const speed = arch ? arch.moveSpeed : 2;
+    const dist = Math.hypot(e.x, e.y) || 1;
+    const travel = Math.min(dist * 0.55, age * speed * 0.3);
+    const px = e.x - e.x / dist * travel, py = e.y - e.y / dist * travel;
+    const alpha = age < 0.4 ? 0.4 + 0.6 * (age / 0.4) : Math.max(0.15, 1 - (age - 0.4) / (LIFE - 0.4) * 0.85);
+    const r = e.isBoss ? 13 : (e.isElite ? 8 : 6);
+    ctx.globalAlpha = alpha;
+    if (age < 0.6) { // spawn flash ring
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx(e.x), sy(e.y), r + 4 + age * 22, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = colorOf(e.enemyId);
+    ctx.beginPath(); ctx.arc(sx(px), sy(py), r, 0, Math.PI * 2); ctx.fill();
+    if (e.isBoss) {
+      ctx.strokeStyle = '#ff3b5c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx(px), sy(py), r + 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('B', sx(px), sy(py) + 3.5); ctx.textAlign = 'left';
+    }
+    if (e.isElite) {
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('★', sx(px), sy(py) - r - 3); ctx.textAlign = 'left';
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx(px), sy(py), r + 2, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // HUD
+  ctx.fillStyle = 'rgba(15,23,42,0.75)'; ctx.fillRect(8, 8, 250, 44);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText('t = ' + fmt(state.time, 2) + 's   ' + currentWaveLabel(), 16, 26);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('spawned ' + spawned + ' / ' + state.events.length + '   on field ' + visible, 16, 44);
+  $('#arenaStats').textContent = spawned + ' spawned · ' + visible + ' visible';
+}
+
+function drawChart() {
+  const cv = $('#chartCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0e1320'; ctx.fillRect(0, 0, W, H);
+  const r = state.report;
+  const buckets = r.timelineBuckets;
+  const L = 40, R = 40, T = 18, B = 26;
+  const pw = W - L - R, ph = H - T - B;
+  const dur = Math.max(1, r.totalDurationSeconds, buckets.length);
+  const x = t => L + (t / dur) * pw;
+  const maxE = Math.max(1, r.peakEnemiesPerSecond);
+  const maxT = Math.max(1, r.peakThreatPerSecond);
+  // dead-air highlights
+  const sorted = state.events;
+  let prev = 0;
+  const gaps = [];
+  for (const e of sorted) { if (e.timeSeconds - prev > 10) gaps.push([prev, e.timeSeconds]); prev = e.timeSeconds; }
+  if (r.totalDurationSeconds - prev > 10) gaps.push([prev, r.totalDurationSeconds]);
+  ctx.fillStyle = 'rgba(100,116,139,0.22)';
+  for (const [a, b] of gaps) ctx.fillRect(x(a), T, Math.max(1, x(b) - x(a)), ph);
+  // burst spike highlights
+  ctx.fillStyle = 'rgba(251,146,60,0.25)';
+  for (let i = 0; i < sorted.length; i++) {
+    let j = i;
+    while (j < sorted.length && sorted[j].timeSeconds <= sorted[i].timeSeconds + 0.25 + 1e-9) j++;
+    if (j - i >= 25) { ctx.fillRect(x(sorted[i].timeSeconds) - 2, T, Math.max(4, x(sorted[j - 1].timeSeconds) - x(sorted[i].timeSeconds) + 4), ph); i = j - 1; }
+  }
+  // grid lines
+  ctx.strokeStyle = 'rgba(148,163,184,0.15)'; ctx.fillStyle = '#94a3b8'; ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const yy = T + ph - (k / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(W - R, yy); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillText(fmt(maxE * k / 4, 1), L - 5, yy + 3);
+    ctx.textAlign = 'left'; ctx.fillText(fmt(maxT * k / 4, 0), W - R + 5, yy + 3);
+  }
+  ctx.textAlign = 'center';
+  const step = dur > 400 ? 60 : dur > 150 ? 30 : dur > 60 ? 10 : 5;
+  for (let t = 0; t <= dur; t += step) { ctx.fillText(String(t) + 's', x(t), H - 8); }
+  ctx.textAlign = 'left';
+  // threat bars
+  const bw = Math.max(1, pw / Math.max(1, buckets.length) * 0.8);
+  for (const b of buckets) {
+    const h = (b.threat / maxT) * ph;
+    ctx.fillStyle = b.bossCount > 0 ? 'rgba(255,59,92,0.75)' : 'rgba(59,130,246,0.45)';
+    ctx.fillRect(x(b.startSeconds), T + ph - h, bw, h);
+  }
+  // enemies/sec line
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8; ctx.beginPath();
+  buckets.forEach((b, i) => { const xx = x(b.startSeconds + 0.5), yy = T + ph - (b.enemyCount / maxE) * ph; if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy); });
+  ctx.stroke();
+  // boss markers
+  for (const e of sorted) if (e.isBoss) {
+    const xx = x(e.timeSeconds);
+    ctx.fillStyle = '#ff3b5c';
+    ctx.beginPath(); ctx.moveTo(xx, T - 2); ctx.lineTo(xx - 5, T - 10); ctx.lineTo(xx + 5, T - 10); ctx.closePath(); ctx.fill();
+  }
+  // wave boundaries
+  ctx.strokeStyle = 'rgba(226,232,240,0.25)'; ctx.setLineDash([3, 3]);
+  let cursor = 0;
+  for (const w of state.data.waves) {
+    const start = cursor + Math.max(0, w.preDelaySeconds);
+    ctx.beginPath(); ctx.moveTo(x(start), T); ctx.lineTo(x(start), T + ph); ctx.stroke();
+    const director = w.useDirectorBudget && state.data.directorConfig.enabled;
+    let end;
+    if (director) end = start + Math.max(0, w.directorDurationSeconds);
+    else { end = start; for (const e of sorted) if (e.waveNumber === w.waveNumber && e.timeSeconds > end) end = e.timeSeconds; }
+    cursor = end + Math.max(0, w.restAfterSeconds);
+  }
+  ctx.setLineDash([]);
+  // playhead
+  ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x(state.time), T - 4); ctx.lineTo(x(state.time), T + ph); ctx.stroke();
+}
+
+function renderReport() {
+  const r = state.report;
+  const items = [
+    ['Duration', fmt(r.totalDurationSeconds, 1) + 's'], ['Enemies', r.totalEnemies], ['Bosses', r.totalBosses], ['Elites', r.totalElites],
+    ['Credits spent', fmt(r.totalCreditsSpent, 1)], ['Peak enemies/s', r.peakEnemiesPerSecond], ['Peak threat/s', fmt(r.peakThreatPerSecond, 1)],
+    ['Longest dead air', fmt(r.longestDeadAirSeconds, 1) + 's'], ['Max burst (0.25s)', r.maxSimultaneousBurst]
+  ];
+  $('#reportGrid').innerHTML = items.map(([k, v]) => '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join('');
+  const box = $('#auditBox');
+  if (r.warnings.length === 0) box.innerHTML = '<div class="ok-box">✓ Pacing audit passed — no warnings.</div>';
+  else box.innerHTML = '<div class="warn-box">' + r.warnings.map(w => '<div>⚠ ' + esc(w) + '</div>').join('') + '</div>';
+}
+
+function numInput(label, value, path, step) {
+  return '<label class="fld"><span>' + label + '</span><input type="number" step="' + (step || 'any') + '" value="' + esc(value) + '" data-path="' + path + '"></label>';
+}
+function txtInput(label, value, path) {
+  return '<label class="fld"><span>' + label + '</span><input type="text" value="' + esc(value) + '" data-path="' + path + '"></label>';
+}
+function chkInput(label, value, path) {
+  return '<label class="fld chk"><input type="checkbox" ' + (value ? 'checked' : '') + ' data-path="' + path + '"><span>' + label + '</span></label>';
+}
+
+function renderWaves() {
+  const list = $('#waveList');
+  const d = state.data;
+  list.innerHTML = d.waves.map((w, i) => '<button class="btn waveItem' + (i === state.selectedWave ? ' active' : '') + '" data-wave="' + i + '">' + w.waveNumber + '. ' + esc(w.waveName) + (w.useDirectorBudget ? ' <span class="tag">Director</span>' : '') + (w.isBossWave ? ' <span class="tag boss">Boss</span>' : '') + '</button>').join('')
+    + (state.liteHiddenWaves > 0 ? '<div class="lockedNote">🔒 ' + state.liteHiddenWaves + ' more waves in Pro</div>' : '');
+  list.querySelectorAll('[data-wave]').forEach(b => b.addEventListener('click', () => { state.selectedWave = +b.dataset.wave; renderWaves(); }));
+  const ed = $('#waveEditor');
+  const w = d.waves[state.selectedWave];
+  if (!w) { ed.innerHTML = '<div class="muted">No wave selected.</div>'; return; }
+  const p = 'waves.' + state.selectedWave + '.';
+  let html = '<div class="grid3">' +
+    numInput('Wave Number', w.waveNumber, p + 'waveNumber', '1') + txtInput('Wave Name', w.waveName, p + 'waveName') +
+    numInput('Pre Delay (s)', w.preDelaySeconds, p + 'preDelaySeconds') + numInput('Rest After (s)', w.restAfterSeconds, p + 'restAfterSeconds') +
+    numInput('Director Duration (s)', w.directorDurationSeconds, p + 'directorDurationSeconds') +
+    '<div class="fld checks">' + chkInput('Boss Wave', w.isBossWave, p + 'isBossWave') + chkInput('Use Director Budget', w.useDirectorBudget, p + 'useDirectorBudget') + '</div></div>';
+  html += '<div class="subhead"><span>Spawn Groups (' + w.groups.length + ')</span><button class="btn small" id="addGroup">+ Group</button></div>';
+  const opts = d.archetypes.map(a => a.enemyId);
+  w.groups.forEach((g, gi) => {
+    const q = p + 'groups.' + gi + '.';
+    html += '<div class="card group"><div class="cardHead"><b>' + esc(g.groupId || ('Group ' + (gi + 1))) + '</b><span class="muted">' + g.count + ' × ' + esc(g.enemyId) + ' · ' + C.PATTERNS[g.pattern] + '</span><button class="btn small danger" data-delgroup="' + gi + '">✕</button></div><div class="grid4">' +
+      txtInput('Group Id', g.groupId, q + 'groupId') +
+      '<label class="fld"><span>Enemy</span><select data-path="' + q + 'enemyId">' + opts.map(o => '<option' + (o === g.enemyId ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + (opts.includes(g.enemyId) ? '' : '<option selected>' + esc(g.enemyId) + '</option>') + '</select></label>' +
+      numInput('Count', g.count, q + 'count', '1') +
+      numInput('Start Delay (s)', g.startDelaySeconds, q + 'startDelaySeconds') +
+      numInput('Spawn Interval (s)', g.spawnIntervalSeconds, q + 'spawnIntervalSeconds') +
+      '<label class="fld"><span>Pattern</span><select data-path="' + q + 'pattern" data-kind="pattern">' + C.PATTERNS.map((n, i) => '<option value="' + i + '"' + (i === g.pattern ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
+      numInput('Radius', g.radius, q + 'radius') +
+      numInput('Arc Start (deg)', g.arcStartDeg, q + 'arcStartDeg') +
+      numInput('Arc Sweep (deg)', g.arcSweepDeg, q + 'arcSweepDeg') +
+      numInput('Cluster Spread', g.clusterSpread, q + 'clusterSpread') +
+      numInput('Elite Chance (0-1)', g.eliteChance, q + 'eliteChance') +
+      numInput('Fixed Point Index', g.fixedPointIndex, q + 'fixedPointIndex', '1') +
+      '</div></div>';
+  });
+  ed.innerHTML = html;
+  $('#addGroup').addEventListener('click', () => {
+    w.groups.push({ groupId: 'group_' + (w.groups.length + 1), enemyId: opts[0] || '', count: 5, startDelaySeconds: 0, spawnIntervalSeconds: 1, pattern: 0, radius: 5, arcStartDeg: 0, arcSweepDeg: 90, clusterSpread: 1, eliteChance: 0, fixedPointIndex: 0 });
+    changed();
+  });
+  ed.querySelectorAll('[data-delgroup]').forEach(b => b.addEventListener('click', () => { w.groups.splice(+b.dataset.delgroup, 1); changed(); }));
+  bindInputs(ed);
+}
+
+function renderArchetypes() {
+  const d = state.data;
+  $('#archEditor').innerHTML = '<div class="subhead"><span>Enemy Archetypes (' + d.archetypes.length + ')</span><button class="btn small" id="addArch">+ Archetype</button></div>' +
+    d.archetypes.map((a, i) => {
+      const p = 'archetypes.' + i + '.';
+      return '<div class="card"><div class="cardHead"><span class="swatch" style="background:' + esc(a.colorHex) + '"></span><b>' + esc(a.displayName) + '</b><span class="muted">' + esc(a.enemyId) + '</span><button class="btn small danger" data-delarch="' + i + '">✕</button></div><div class="grid4">' +
+        txtInput('Enemy Id', a.enemyId, p + 'enemyId') + txtInput('Display Name', a.displayName, p + 'displayName') +
+        '<label class="fld"><span>Color</span><input type="color" value="' + (/^#[0-9a-fA-F]{6}$/.test(a.colorHex) ? a.colorHex : '#ffffff') + '" data-path="' + p + 'colorHex"></label>' +
+        numInput('Credit Cost', a.creditCost, p + 'creditCost') + numInput('Threat Score', a.threatScore, p + 'threatScore') +
+        numInput('Min Wave', a.minWave, p + 'minWave', '1') + numInput('Move Speed', a.moveSpeed, p + 'moveSpeed') + numInput('HP', a.hp, p + 'hp') +
+        '<div class="fld checks">' + chkInput('Boss', a.isBoss, p + 'isBoss') + chkInput('Elite Capable', a.isEliteCapable, p + 'isEliteCapable') + '</div>' +
+        '</div></div>';
+    }).join('');
+  $('#addArch').addEventListener('click', () => { d.archetypes.push({ enemyId: 'enemy_' + (d.archetypes.length + 1), displayName: 'New Enemy', colorHex: '#A78BFA', creditCost: 1, threatScore: 1, minWave: 1, isBoss: false, isEliteCapable: false, moveSpeed: 3, hp: 10 }); changed(); });
+  $('#archEditor').querySelectorAll('[data-delarch]').forEach(b => b.addEventListener('click', () => { d.archetypes.splice(+b.dataset.delarch, 1); changed(); }));
+  bindInputs($('#archEditor'));
+}
+
+function renderDirector() {
+  const c = state.data.directorConfig, d = state.data;
+  $('#directorEditor').innerHTML = '<div class="grid3">' +
+    '<div class="fld checks">' + chkInput('Director Enabled', c.enabled, 'directorConfig.enabled') + '</div>' +
+    numInput('Starting Credits', c.startingCredits, 'directorConfig.startingCredits') +
+    numInput('Credits Per Second', c.creditsPerSecond, 'directorConfig.creditsPerSecond') +
+    numInput('Wave Credit Multiplier', c.waveCreditMultiplier, 'directorConfig.waveCreditMultiplier') +
+    numInput('Max Concurrent Enemies (0 = unlimited)', c.maxConcurrentEnemies, 'directorConfig.maxConcurrentEnemies', '1') +
+    numInput('Burst Cooldown (s)', c.burstCooldownSeconds, 'directorConfig.burstCooldownSeconds') +
+    numInput('Min Burst Spend Ratio', c.minBurstSpendRatio, 'directorConfig.minBurstSpendRatio') +
+    numInput('Elite Cost Multiplier', c.eliteCostMultiplier, 'directorConfig.eliteCostMultiplier') +
+    numInput('Elite Chance Per Wave', c.eliteChancePerWave, 'directorConfig.eliteChancePerWave') +
+    '</div><div class="subhead"><span>Arena &amp; Sequence</span></div><div class="grid3">' +
+    txtInput('Sequence Id', d.sequenceId, 'sequenceId') + txtInput('Sequence Name', d.sequenceName, 'sequenceName') +
+    numInput('Arena Half Width', d.arenaHalfWidth, 'arenaHalfWidth') + numInput('Arena Half Height', d.arenaHalfHeight, 'arenaHalfHeight') +
+    '</div><p class="muted small">Fixed points 0–3: corners (BL, BR, TR, TL) · 4–7: edge midpoints (bottom, right, top, left) · 8: center. Director waves spend credits in bursts; elites cost creditCost × eliteCostMultiplier.</p>';
+  bindInputs($('#directorEditor'));
+}
+
+function setPath(path, value) {
+  const parts = path.split('.');
+  let o = state.data;
+  for (let i = 0; i < parts.length - 1; i++) o = o[/^\d+$/.test(parts[i]) ? +parts[i] : parts[i]];
+  const k = parts[parts.length - 1];
+  o[k] = value;
+}
+
+function bindInputs(root) {
+  root.querySelectorAll('[data-path]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      let v;
+      if (inp.type === 'checkbox') v = inp.checked;
+      else if (inp.type === 'number') { v = parseFloat(inp.value); if (!isFinite(v)) v = 0; if (inp.step === '1') v = Math.round(v); }
+      else if (inp.dataset.kind === 'pattern') v = parseInt(inp.value, 10);
+      else v = inp.value;
+      setPath(inp.dataset.path, v);
+      changed();
+    });
+  });
+}
+
+// ------------------------------------------------------------------ exports
+function csSnippet(d) {
+  const f = v => { let s = String(v); if (!s.includes('.') && !s.includes('e')) s += ''; return s + (Number.isInteger(v) ? '' : '') ; };
+  const fl = v => (Number.isInteger(v) ? v + '.0' : String(v));
+  const q = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+  const L = [];
+  L.push('// WaveSpawn Pro — generated WaveSequenceData (paste into an editor script or runtime bootstrap)');
+  L.push('var data = new WaveSpawnPro.WaveSequenceData');
+  L.push('{');
+  L.push('    sequenceId = ' + q(d.sequenceId) + ', sequenceName = ' + q(d.sequenceName) + ',');
+  L.push('    arenaHalfWidth = ' + fl(d.arenaHalfWidth) + ', arenaHalfHeight = ' + fl(d.arenaHalfHeight) + ',');
+  const c = d.directorConfig;
+  L.push('    directorConfig = new WaveSpawnPro.DirectorBudgetConfig { enabled = ' + c.enabled + ', startingCredits = ' + fl(c.startingCredits) + ', creditsPerSecond = ' + fl(c.creditsPerSecond) + ', waveCreditMultiplier = ' + fl(c.waveCreditMultiplier) + ', maxConcurrentEnemies = ' + c.maxConcurrentEnemies + ', burstCooldownSeconds = ' + fl(c.burstCooldownSeconds) + ', minBurstSpendRatio = ' + fl(c.minBurstSpendRatio) + ', eliteCostMultiplier = ' + fl(c.eliteCostMultiplier) + ', eliteChancePerWave = ' + fl(c.eliteChancePerWave) + ' },');
+  L.push('    archetypes = new System.Collections.Generic.List<WaveSpawnPro.EnemyArchetype>');
+  L.push('    {');
+  for (const a of d.archetypes) L.push('        new WaveSpawnPro.EnemyArchetype { enemyId = ' + q(a.enemyId) + ', displayName = ' + q(a.displayName) + ', colorHex = ' + q(a.colorHex) + ', creditCost = ' + fl(a.creditCost) + ', threatScore = ' + fl(a.threatScore) + ', minWave = ' + a.minWave + ', isBoss = ' + a.isBoss + ', isEliteCapable = ' + a.isEliteCapable + ', moveSpeed = ' + fl(a.moveSpeed) + ', hp = ' + fl(a.hp) + ' },');
+  L.push('    },');
+  L.push('    waves = new System.Collections.Generic.List<WaveSpawnPro.WaveDefinition>');
+  L.push('    {');
+  for (const w of d.waves) {
+    L.push('        new WaveSpawnPro.WaveDefinition { waveNumber = ' + w.waveNumber + ', waveName = ' + q(w.waveName) + ', preDelaySeconds = ' + fl(w.preDelaySeconds) + ', restAfterSeconds = ' + fl(w.restAfterSeconds) + ', isBossWave = ' + w.isBossWave + ', useDirectorBudget = ' + w.useDirectorBudget + ', directorDurationSeconds = ' + fl(w.directorDurationSeconds) + ', groups = new System.Collections.Generic.List<WaveSpawnPro.SpawnGroup> {');
+    for (const g of w.groups) L.push('            new WaveSpawnPro.SpawnGroup { groupId = ' + q(g.groupId) + ', enemyId = ' + q(g.enemyId) + ', count = ' + g.count + ', startDelaySeconds = ' + fl(g.startDelaySeconds) + ', spawnIntervalSeconds = ' + fl(g.spawnIntervalSeconds) + ', pattern = WaveSpawnPro.SpawnPattern.' + C.PATTERNS[g.pattern] + ', radius = ' + fl(g.radius) + ', arcStartDeg = ' + fl(g.arcStartDeg) + ', arcSweepDeg = ' + fl(g.arcSweepDeg) + ', clusterSpread = ' + fl(g.clusterSpread) + ', eliteChance = ' + fl(g.eliteChance) + ', fixedPointIndex = ' + g.fixedPointIndex + ' },');
+    L.push('        } },');
+  }
+  L.push('    }');
+  L.push('};');
+  return L.join('\n');
+}
+
+function godotExport(d) {
+  const tres = [];
+  tres.push('[gd_resource type="Resource" format=3]');
+  tres.push('');
+  tres.push('[resource]');
+  tres.push('sequence_id = ' + JSON.stringify(d.sequenceId));
+  tres.push('sequence_name = ' + JSON.stringify(d.sequenceName));
+  tres.push('arena_half_width = ' + d.arenaHalfWidth);
+  tres.push('arena_half_height = ' + d.arenaHalfHeight);
+  tres.push('director_config = ' + JSON.stringify(d.directorConfig));
+  tres.push('archetypes = ' + JSON.stringify(d.archetypes));
+  tres.push('waves = ' + JSON.stringify(d.waves.map(w => Object.assign({}, w, { groups: w.groups.map(g => Object.assign({}, g, { pattern: C.PATTERNS[g.pattern] })) }))));
+  const jsonObj = JSON.parse(C.toJson(d, false));
+  return '# ---- Godot 4 .tres (Resource) ----\n' + tres.join('\n') + '\n\n# ---- Godot JSON (JSON.parse_string) ----\n' + JSON.stringify(jsonObj, null, 2);
+}
+
+function renderExport() {
+  const tabs = $$('#exportTabs .tab');
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === state.exportTab));
+  const d = state.data;
+  let text = '';
+  switch (state.exportTab) {
+    case 'json': text = C.toJson(d, true); break;
+    case 'csv': text = C.timelineToCsv(state.events); break;
+    case 'summary': text = C.waveSummaryToCsv(d, state.events); break;
+    case 'cs': text = csSnippet(d); break;
+    case 'godot': text = godotExport(d); break;
+  }
+  $('#exportText').value = text;
+  const locked = LITE && state.exportTab !== 'json';
+  $('#exportLock').style.display = locked ? 'flex' : 'none';
+  $('#btnDownload').disabled = locked;
+}
+
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+let toastTimer = 0;
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function renderTransport() {
+  const dur = state.report.totalDurationSeconds;
+  $('#scrub').max = String(dur);
+  $('#scrub').value = String(state.time);
+  $('#timeLabel').textContent = fmt(state.time, 1) + ' / ' + fmt(dur, 1) + 's';
+  $('#btnPlay').textContent = state.playing ? '❚❚ Pause' : '▶ Play';
+  $$('.speed').forEach(b => b.classList.toggle('active', +b.dataset.speed === state.speed));
+}
+
+function renderAll() {
+  renderPresets(); renderReport(); renderWaves(); renderArchetypes(); renderDirector(); renderExport(); renderTransport();
+  drawArena(); drawChart();
+  $('#seedInput').value = state.seed.toString();
+  $('#seqTitle').textContent = state.data.sequenceName;
+}
+
+// ------------------------------------------------------------------ playback
+function frame(ts) {
+  if (state.playing) {
+    const dt = state.lastTs ? Math.min(0.1, (ts - state.lastTs) / 1000) : 0;
+    state.time += dt * state.speed;
+    const dur = state.report.totalDurationSeconds;
+    if (state.time >= dur) { state.time = dur; state.playing = false; }
+    renderTransport(); drawArena(); drawChart();
+  }
+  state.lastTs = ts;
+  requestAnimationFrame(frame);
+}
+
+function initTabs() {
+  $$('#editorTabs .tab').forEach(t => t.addEventListener('click', () => {
+    $$('#editorTabs .tab').forEach(x => x.classList.toggle('active', x === t));
+    $$('.editorPane').forEach(p => p.style.display = p.dataset.pane === t.dataset.tab ? '' : 'none');
+  }));
+  $$('#exportTabs .tab').forEach(t => t.addEventListener('click', () => { state.exportTab = t.dataset.tab; renderExport(); }));
+}
+
+function init() {
+  initTabs();
+  $('#btnPlay').addEventListener('click', () => {
+    if (!state.playing && state.time >= state.report.totalDurationSeconds) state.time = 0;
+    state.playing = !state.playing; renderTransport();
+  });
+  $('#btnReset').addEventListener('click', () => { state.time = 0; state.playing = false; renderTransport(); drawArena(); drawChart(); });
+  $$('.speed').forEach(b => b.addEventListener('click', () => { state.speed = +b.dataset.speed; renderTransport(); }));
+  $('#scrub').addEventListener('input', e => { state.time = parseFloat(e.target.value) || 0; renderTransport(); drawArena(); drawChart(); });
+  $('#chartCanvas').addEventListener('click', e => {
+    const cv = $('#chartCanvas'); const rect = cv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (cv.width / rect.width);
+    const L = 40, R = 40; const dur = Math.max(1, state.report.totalDurationSeconds, state.report.timelineBuckets.length);
+    state.time = Math.max(0, Math.min(dur, (px - L) / (cv.width - L - R) * dur));
+    renderTransport(); drawArena(); drawChart();
+  });
+  $('#seedInput').addEventListener('change', e => { state.seed = parseSeed(e.target.value); changed(); });
+  $('#btnReseed').addEventListener('click', () => { state.seed = (state.seed + 1n) & ((1n << 64n) - 1n); changed(); });
+  $('#btnAddWave').addEventListener('click', () => {
+    if (LITE && state.data.waves.length >= LITE_WAVES) { showToast('Lite is limited to ' + LITE_WAVES + ' waves. Get WaveSpawn Pro for unlimited waves.'); return; }
+    const n = state.data.waves.length + 1;
+    state.data.waves.push({ waveNumber: n, waveName: 'Wave ' + n, preDelaySeconds: 1, restAfterSeconds: 3, isBossWave: false, useDirectorBudget: false, directorDurationSeconds: 30, groups: [{ groupId: 'g' + n, enemyId: (state.data.archetypes[0] || {}).enemyId || '', count: 5, startDelaySeconds: 0, spawnIntervalSeconds: 1, pattern: 0, radius: 5, arcStartDeg: 0, arcSweepDeg: 90, clusterSpread: 1, eliteChance: 0, fixedPointIndex: 0 }] });
+    state.selectedWave = state.data.waves.length - 1;
+    changed();
+  });
+  $('#btnDelWave').addEventListener('click', () => {
+    if (state.data.waves.length === 0) return;
+    state.data.waves.splice(state.selectedWave, 1);
+    state.selectedWave = Math.max(0, Math.min(state.selectedWave, state.data.waves.length - 1));
+    changed();
+  });
+  $('#btnCopy').addEventListener('click', async () => {
+    const txt = $('#exportText').value;
+    try { await navigator.clipboard.writeText(txt); showToast('Copied to clipboard'); }
+    catch (e) { $('#exportText').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } showToast(ok ? 'Copied to clipboard' : 'Select the text and copy manually'); }
+  });
+  $('#btnDownload').addEventListener('click', () => {
+    if (LITE && state.exportTab !== 'json') return;
+    const id = state.data.sequenceId || 'wave_sequence';
+    const ext = { json: '.json', csv: '_timeline.csv', summary: '_summary.csv', cs: '.cs.txt', godot: '.tres' }[state.exportTab];
+    download(id + ext, $('#exportText').value);
+  });
+  const file = $('#importFile');
+  $('#btnImport').addEventListener('click', () => file.click());
+  file.addEventListener('change', () => {
+    const f = file.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        let d = C.fromJson(String(rd.result));
+        if (LITE && d.waves.length > LITE_WAVES) { d.waves = d.waves.slice(0, LITE_WAVES); showToast('Lite imported the first ' + LITE_WAVES + ' waves.'); }
+        state.data = d; state.selectedWave = 0; state.time = 0; changed(); showToast('Imported ' + f.name);
+      } catch (e) { showToast('Import failed: invalid JSON'); }
+    };
+    rd.readAsText(f);
+    file.value = '';
+  });
+  loadPreset(0);
+  requestAnimationFrame(frame);
+  window.WaveSpawnUI = {
+    state, loadPreset, setTime(t) { state.time = t; renderTransport(); drawArena(); drawChart(); },
+    setSeed(s) { state.seed = parseSeed(s); changed(); }, resimulate: changed
+  };
+  document.body.dataset.ready = '1';
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+name: Build demo.gif from base64 source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets-b64/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-demo-gif
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode demo.gif from base64 source
+        run: |
+          base64 -d assets-b64/demo.gif.b64 > demo.gif
+          sha256sum demo.gif
+      - name: Commit decoded demo.gif if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo.gif
+          if git diff --cached --quiet; then
+            echo "demo.gif already up to date"
+          else
+            git commit -m "Build demo.gif from base64 source [skip ci]"
+            git push origin HEAD:main
+          fi
